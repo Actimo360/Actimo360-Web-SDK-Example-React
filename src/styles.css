@@ -1,0 +1,576 @@
+:root {
+	--bg: #f4f6f8;
+	--surface: #ffffff;
+	--surface-2: #f8fafc;
+	--border: #dfe4ea;
+	--border-strong: #c6cdd6;
+	--text: #141a21;
+	--muted: #677285;
+	--accent: #2563eb;
+	--accent-soft: #e8f0ff;
+	--good: #0f7a52;
+	--good-soft: #e3f6ec;
+	--bad: #c02433;
+	--bad-soft: #fdeaec;
+	--warn: #9a6200;
+	--warn-soft: #fdf2dc;
+	--radius: 10px;
+	--mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #0e1218;
+		--surface: #161c25;
+		--surface-2: #1b222c;
+		--border: #2a333f;
+		--border-strong: #3a4553;
+		--text: #e7edf4;
+		--muted: #94a2b4;
+		--accent: #6a9bff;
+		--accent-soft: #1b2944;
+		--good: #4ad295;
+		--good-soft: #15302a;
+		--bad: #ff8a94;
+		--bad-soft: #3a1f25;
+		--warn: #f0bf6a;
+		--warn-soft: #352a16;
+		color-scheme: dark;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ---------- shell ---------- */
+
+.app {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	height: 100%;
+}
+
+.topbar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 18px;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+	font-size: 15px;
+	font-weight: 650;
+	margin: 0;
+	letter-spacing: -0.01em;
+}
+
+.topbar .pkg {
+	font-family: var(--mono);
+	font-size: 12px;
+	color: var(--muted);
+	padding: 2px 8px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+}
+
+.topbar .spacer {
+	flex: 1;
+}
+
+.layout {
+	display: grid;
+	grid-template-columns: 384px 1fr;
+	min-height: 0;
+}
+
+.sidebar {
+	border-right: 1px solid var(--border);
+	background: var(--surface);
+	overflow-y: auto;
+	padding: 16px;
+	display: grid;
+	gap: 14px;
+	align-content: start;
+	/* A card clips its own corners with overflow:hidden, which would otherwise let the grid
+	   squeeze it below its content. */
+	grid-auto-rows: max-content;
+}
+
+.stage {
+	overflow-y: auto;
+	padding: 18px;
+	display: grid;
+	gap: 16px;
+	align-content: start;
+	grid-auto-rows: max-content;
+	min-width: 0;
+}
+
+@media (max-width: 1000px) {
+	.layout {
+		grid-template-columns: 1fr;
+	}
+	.sidebar {
+		border-right: 0;
+		border-bottom: 1px solid var(--border);
+		max-height: 52vh;
+	}
+}
+
+/* ---------- cards ---------- */
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	overflow: hidden;
+}
+
+.stage .card {
+	background: var(--surface);
+}
+
+.card > header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--surface-2);
+	border-bottom: 1px solid var(--border);
+}
+
+.card > header h2,
+.card > header h3 {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 650;
+	letter-spacing: 0.01em;
+}
+
+.spacer {
+	flex: 1;
+}
+
+.card .body {
+	padding: 12px;
+	display: grid;
+	gap: 10px;
+	grid-auto-rows: max-content;
+}
+
+.card .note {
+	margin: 0;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+/* ---------- form ---------- */
+
+.field {
+	display: grid;
+	gap: 4px;
+}
+
+.field > label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--muted);
+}
+
+.field .hint {
+	font-size: 11.5px;
+	color: var(--muted);
+}
+
+.field .hint.bad {
+	color: var(--bad);
+}
+
+input[type='text'],
+input[type='password'],
+textarea,
+select {
+	width: 100%;
+	font: inherit;
+	font-size: 13px;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border-strong);
+	border-radius: 7px;
+	padding: 6px 8px;
+}
+
+input[type='text'],
+input[type='password'],
+textarea {
+	font-family: var(--mono);
+	font-size: 12.5px;
+}
+
+textarea {
+	resize: vertical;
+	min-height: 56px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.check input {
+	accent-color: var(--accent);
+	width: 15px;
+	height: 15px;
+	margin: 0;
+}
+
+details.advanced > summary {
+	cursor: pointer;
+	font-size: 12px;
+	color: var(--muted);
+	user-select: none;
+}
+
+details.advanced[open] > summary {
+	margin-bottom: 8px;
+}
+
+details.advanced > div {
+	display: grid;
+	gap: 10px;
+}
+
+/* ---------- buttons ---------- */
+
+button {
+	font: inherit;
+	font-size: 13px;
+	font-weight: 550;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border-strong);
+	border-radius: 7px;
+	padding: 5px 11px;
+	cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+button.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+	color: #fff;
+	filter: brightness(1.08);
+}
+
+button.ghost {
+	border-color: transparent;
+	background: transparent;
+	color: var(--muted);
+	padding: 4px 7px;
+}
+
+button.ghost:hover:not(:disabled) {
+	background: var(--surface-2);
+}
+
+button.small {
+	font-size: 12px;
+	padding: 3px 8px;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+/* ---------- badges ---------- */
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11px;
+	font-weight: 650;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--surface-2);
+	color: var(--muted);
+	border: 1px solid var(--border);
+	white-space: nowrap;
+}
+
+.badge.ready {
+	background: var(--good-soft);
+	color: var(--good);
+	border-color: transparent;
+}
+
+.badge.loading {
+	background: var(--accent-soft);
+	color: var(--accent);
+	border-color: transparent;
+}
+
+.badge.error {
+	background: var(--bad-soft);
+	color: var(--bad);
+	border-color: transparent;
+}
+
+.chip {
+	font-family: var(--mono);
+	font-size: 11px;
+	color: var(--muted);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: 5px;
+	padding: 1px 6px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 240px;
+}
+
+/* ---------- messages ---------- */
+
+.message {
+	border-radius: 7px;
+	padding: 8px 10px;
+	font-size: 12.5px;
+	border: 1px solid transparent;
+}
+
+.message.bad {
+	background: var(--bad-soft);
+	color: var(--bad);
+}
+
+.message.warn {
+	background: var(--warn-soft);
+	color: var(--warn);
+}
+
+.message.info {
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.message code {
+	font-family: var(--mono);
+}
+
+/* ---------- panels on the stage ---------- */
+
+.panels {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+	gap: 16px;
+}
+
+@media (max-width: 760px) {
+	.panels {
+		grid-template-columns: 1fr;
+	}
+}
+
+.panel .frame {
+	height: 560px;
+	background: var(--surface-2);
+	position: relative;
+}
+
+.panel .frame > div {
+	width: 100%;
+	height: 100%;
+}
+
+.panel .frame iframe {
+	display: block;
+	border: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.panel .overlay {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	gap: 6px;
+	text-align: center;
+	padding: 24px;
+	color: var(--muted);
+	font-size: 13px;
+	pointer-events: none;
+}
+
+/* Covers the browser's own "refused to connect" page, which made the message unreadable. */
+.panel .overlay.failed {
+	background: var(--surface-2);
+}
+
+.panel .overlay strong {
+	color: var(--text);
+	font-size: 13px;
+}
+
+.panel footer {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 12px;
+	border-top: 1px solid var(--border);
+	background: var(--surface-2);
+	flex-wrap: wrap;
+}
+
+.empty {
+	display: grid;
+	place-content: center;
+	gap: 8px;
+	text-align: center;
+	padding: 64px 24px;
+	color: var(--muted);
+	border: 1px dashed var(--border-strong);
+	border-radius: var(--radius);
+}
+
+.empty strong {
+	color: var(--text);
+	font-size: 15px;
+}
+
+/* ---------- tabs, log, code ---------- */
+
+.tabs {
+	display: flex;
+	gap: 4px;
+}
+
+.tabs button {
+	border-color: transparent;
+	background: transparent;
+	color: var(--muted);
+	font-size: 12px;
+	padding: 3px 10px;
+}
+
+.tabs button[aria-selected='true'] {
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.log {
+	margin: 0;
+	max-height: 260px;
+	overflow: auto;
+	font-family: var(--mono);
+	font-size: 12px;
+	display: grid;
+	align-content: start;
+}
+
+.log .line {
+	display: grid;
+	grid-template-columns: 94px 116px 1fr;
+	gap: 10px;
+	padding: 4px 12px;
+	border-bottom: 1px solid var(--border);
+}
+
+.log .line:last-child {
+	border-bottom: 0;
+}
+
+.log .line .time {
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+.log .line .source {
+	color: var(--muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.log .line.good .message {
+	color: var(--good);
+}
+
+.log .line.bad .message {
+	color: var(--bad);
+}
+
+.log .line .message {
+	word-break: break-word;
+}
+
+.log .none {
+	padding: 16px 12px;
+	color: var(--muted);
+	font-family: system-ui, sans-serif;
+}
+
+pre.code {
+	margin: 0;
+	padding: 14px;
+	overflow: auto;
+	max-height: 420px;
+	font-family: var(--mono);
+	font-size: 12.5px;
+	line-height: 1.65;
+	background: var(--surface-2);
+	tab-size: 2;
+}

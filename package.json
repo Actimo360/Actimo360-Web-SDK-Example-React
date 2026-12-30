@@ -1,0 +1,27 @@
+{
+	"name": "actimo360-web-sdk-example-react",
+	"private": true,
+	"version": "1.0.0",
+	"description": "React demo of @actimo360/web-sdk: configure Help Centers on the left, see them render on the right.",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"preview": "vite preview",
+		"typecheck": "tsc --noEmit",
+		"mock": "node scripts/mock-help-center.mjs",
+		"sdk:sync": "node scripts/sync-sdk.mjs"
+	},
+	"dependencies": {
+		"@actimo360/web-sdk": "file:vendor/actimo360-web-sdk-1.0.0.tgz",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^5.1.1",
+		"typescript": "^5.9.3",
+		"vite": "^7.3.1"
+	}
+}
