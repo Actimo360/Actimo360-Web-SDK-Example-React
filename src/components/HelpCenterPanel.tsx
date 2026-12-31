@@ -33,20 +33,12 @@ export function HelpCenterPanel({
 	const title = panel.label.trim() || resolved.treeId || 'Help Center';
 
 	const ids = useMemo<HelpCenterIds>(
-		() =>
-			resolved.name
-				? {
-						tenantSlug: resolved.tenantSlug,
-						portalId: resolved.portalId,
-						treeId: resolved.treeId,
-						name: resolved.name
-					}
-				: {
-						tenantSlug: resolved.tenantSlug,
-						portalId: resolved.portalId,
-						treeId: resolved.treeId
-					},
-		[resolved.tenantSlug, resolved.portalId, resolved.treeId, resolved.name]
+		() => ({
+			tenantSlug: resolved.tenantSlug,
+			portalId: resolved.portalId,
+			treeId: resolved.treeId
+		}),
+		[resolved.tenantSlug, resolved.portalId, resolved.treeId]
 	);
 
 	const notify = useCallback(
@@ -78,13 +70,13 @@ export function HelpCenterPanel({
 						? {
 								strong: 'Shared with another panel',
 								detail:
-									'Same tenant, portal, tree and label, so the SDK hands both panels one Help Center and only the last one to mount shows it. Change the Label on the left.'
+									'Same tenant, portal and tree, so the SDK hands both panels one Help Center and only the last one to mount shows it. Give this panel another tree id on the left.'
 							}
 						: state !== 'ready'
 							? slow
 								? {
 										strong: 'Still not open',
-										detail: `${serverLabel(server)} has not answered. Check the ids, and that this website is on the portal’s allowed list.`
+										detail: `${serverLabel(server)} has not answered. Check the ids, that they belong to this server, and that this website is on the portal’s allowed list.`
 									}
 								: { strong: 'Loading…', detail: serverLabel(server) }
 							: null;

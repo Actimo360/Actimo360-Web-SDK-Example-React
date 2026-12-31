@@ -9,7 +9,6 @@
 		"build": "tsc --noEmit && vite build",
 		"preview": "vite preview",
 		"typecheck": "tsc --noEmit",
-		"mock": "node scripts/mock-help-center.mjs",
 		"sdk:sync": "node scripts/sync-sdk.mjs"
 	},
 	"dependencies": {

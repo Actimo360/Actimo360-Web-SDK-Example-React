@@ -1,7 +1,7 @@
 import { serverLabel } from '../server';
 import type { Customer, PanelConfig, ServerConfig } from '../types';
 import { parseJsonObject } from '../state';
-import { Card, Check, JsonField, Message, TextField } from './ui';
+import { Card, Check, Choice, JsonField, Message, TextField } from './ui';
 
 export function Sidebar({
 	server,
@@ -45,12 +45,15 @@ export function Sidebar({
 					</button>
 				}
 			>
-				<TextField
-					label="Base URL"
-					value={server.baseUrl}
-					onCommit={(baseUrl) => onServer({ baseUrl })}
-					placeholder="https://crm.example.com"
-					hint={`Empty: ${serverLabel({ ...server, baseUrl: '' })}`}
+				<Choice
+					label="Server (env)"
+					value={server.env}
+					options={[
+						{ value: 'prod', label: 'prod — the live server' },
+						{ value: 'dev', label: 'dev — the test server' }
+					]}
+					onChange={(env) => onServer({ env })}
+					hint={`${serverLabel(server)}. The ids belong to one server.`}
 				/>
 				<div className="row">
 					<TextField
@@ -225,7 +228,7 @@ function PanelFields({
 						value={panel.label}
 						onCommit={(label) => onChange({ label })}
 						placeholder="Main"
-						hint="Sent as the SDK's name."
+						hint="Only a title in this demo."
 					/>
 					<TextField
 						label="Tree id"
@@ -269,8 +272,8 @@ function PanelFields({
 				</details>
 				{duplicate ? (
 					<Message tone="warn">
-						Another Help Center has the same tenant, portal, tree and name, so the SDK treats
-						them as one. Give this one a different <code>Label</code>.
+						Another Help Center has the same tenant, portal and tree, so the SDK treats them
+						as one. Give this one a different <code>Tree id</code>.
 					</Message>
 				) : null}
 			</div>

@@ -1,6 +1,7 @@
+import { isEnv } from './server';
 import type { Customer, DemoState, PanelConfig, ServerConfig } from './types';
 
-const STORAGE_KEY = 'actimo360-sdk-demo/v2';
+const STORAGE_KEY = 'actimo360-sdk-demo/v3';
 
 const env = import.meta.env;
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -43,7 +44,7 @@ function defaultState(): DemoState {
 	}
 	return {
 		server: {
-			baseUrl: text(env.VITE_HELP_CENTER_URL),
+			env: isEnv(env.VITE_ENV) ? env.VITE_ENV : 'prod',
 			debug: Boolean(env.DEV),
 			tenantSlug: text(env.VITE_TENANT_SLUG),
 			portalId: text(env.VITE_PORTAL_ID)
@@ -65,8 +66,10 @@ export function loadState(): DemoState {
 		if (!raw) return fallback;
 		const saved = JSON.parse(raw) as Partial<DemoState>;
 		const panels = Array.isArray(saved.panels) && saved.panels.length ? saved.panels : null;
+		const server = { ...fallback.server, ...saved.server };
+		if (!isEnv(server.env)) server.env = fallback.server.env;
 		return {
-			server: { ...fallback.server, ...saved.server },
+			server,
 			customer: { ...emptyCustomer(), ...saved.customer, token: '', refreshToken: '' },
 			formInitializers: text(saved.formInitializers),
 			panels: panels ? panels.map((panel) => newPanel(panel)) : fallback.panels
@@ -121,18 +124,17 @@ export function parseJsonObject(
 export function idsOf(
 	panel: PanelConfig,
 	server: ServerConfig
-): { tenantSlug: string; portalId: string; treeId: string; name: string | undefined } {
+): { tenantSlug: string; portalId: string; treeId: string } {
 	return {
 		tenantSlug: panel.tenantSlug.trim() || server.tenantSlug.trim(),
 		portalId: panel.portalId.trim() || server.portalId.trim(),
-		treeId: panel.treeId.trim(),
-		name: panel.label.trim() || undefined
+		treeId: panel.treeId.trim()
 	};
 }
 
 /**
- * Two Help Centers with the same three ids are the same Help Center unless their names differ,
- * so the demo warns instead of quietly showing one panel twice.
+ * Two panels with the same three ids are one Help Center to the SDK, so the demo warns instead
+ * of quietly leaving one of them empty.
  */
 export function duplicateKeys(panels: PanelConfig[], server: ServerConfig): Set<string> {
 	const seen = new Map<string, string>();
@@ -140,7 +142,7 @@ export function duplicateKeys(panels: PanelConfig[], server: ServerConfig): Set<
 	for (const panel of panels) {
 		const ids = idsOf(panel, server);
 		if (!ids.tenantSlug || !ids.portalId || !ids.treeId) continue;
-		const key = JSON.stringify([ids.tenantSlug, ids.portalId, ids.treeId, ids.name ?? null]);
+		const key = JSON.stringify([ids.tenantSlug, ids.portalId, ids.treeId]);
 		const first = seen.get(key);
 		if (first === undefined) seen.set(key, panel.id);
 		else {

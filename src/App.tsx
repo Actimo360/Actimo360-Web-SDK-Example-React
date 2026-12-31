@@ -13,7 +13,6 @@ import {
 	parseJsonObject,
 	saveState
 } from './state';
-import { sdkBaseUrl } from './server';
 import type { Customer, DemoState, LogEntry, PanelConfig, ServerConfig } from './types';
 import { describeError, type HelpCenterActivity, type HelpCenterSettings } from './useHelpCenter';
 
@@ -55,13 +54,12 @@ export function App() {
 		);
 	}, []);
 
-	// One per app, rebuilt only when the server address or the debug flag changes.
-	const baseUrl = sdkBaseUrl(server);
+	// One per app, rebuilt only when the server or the debug flag changes.
 	const actimo360 = useMemo(() => {
 		try {
 			return {
 				client: new Actimo360({
-					baseUrl,
+					env: server.env,
 					debug: server.debug
 				}),
 				problem: null as string | null
@@ -72,7 +70,7 @@ export function App() {
 				problem: isHelpCenterError(thrown) ? describeError(thrown) : String(thrown)
 			};
 		}
-	}, [baseUrl, server.debug]);
+	}, [server.env, server.debug]);
 
 	// A stable handler that always reads the token field as it is right now.
 	const customerRef = useRef(customer);

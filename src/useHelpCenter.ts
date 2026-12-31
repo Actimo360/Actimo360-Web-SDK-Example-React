@@ -121,7 +121,7 @@ function useTags(
 
 export function useHelpCenter(options: UseHelpCenterOptions): UseHelpCenterResult {
 	const { actimo360, ids, visible = true, slowAfterMs = 15_000 } = options;
-	const { tenantSlug, portalId, treeId, name } = ids;
+	const { tenantSlug, portalId, treeId } = ids;
 
 	const [generation, setGeneration] = useState(0);
 	const [element, setElement] = useState<HTMLDivElement | null>(null);
@@ -138,19 +138,17 @@ export function useHelpCenter(options: UseHelpCenterOptions): UseHelpCenterResul
 		notify.current?.({ kind: 'error', message: describeError(failure) });
 	}, []);
 
-	// The SDK hands back the same Help Center for the same ids and name, so a re-render — or
+	// The SDK hands back the same Help Center for the same ids, so a re-render — or
 	// React Strict Mode's second effect — continues with the one that already exists.
 	const resolved = useMemo(() => {
 		try {
-			const helpCenter = actimo360.helpCenter(
-				name ? { tenantSlug, portalId, treeId, name } : { tenantSlug, portalId, treeId }
-			);
+			const helpCenter = actimo360.helpCenter({ tenantSlug, portalId, treeId });
 			return { helpCenter, failure: null as HelpCenterError | null };
 		} catch (thrown) {
 			return { helpCenter: null, failure: asHelpCenterError(thrown) };
 		}
 		// `generation` lets reset() ask for a new one after destroy().
-	}, [actimo360, tenantSlug, portalId, treeId, name, generation]);
+	}, [actimo360, tenantSlug, portalId, treeId, generation]);
 
 	const { helpCenter, failure } = resolved;
 

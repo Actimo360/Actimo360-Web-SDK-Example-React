@@ -1,12 +1,12 @@
 # Actimo360 Web SDK — React example
 
 A React app that shows what [`@actimo360/web-sdk`](https://github.com/Actimo360/Actimo360-Web-SDK)
-can do. Fill in your server, ids, customer and tags on the left; the Help Centers render on the
+can do. Choose the server and fill in your ids, customer and tags on the left; the Help Centers render on the
 right, as many as you like, each with its own tree and tags.
 
 | Left                                                | Right                                             |
 | --------------------------------------------------- | ------------------------------------------------- |
-| Server address, tenant, portal                      | One live Help Center per configuration            |
+| Server (`prod` or `dev`), tenant, portal            | One live Help Center per configuration            |
 | A card per Help Center: tree id, topic and ticket tags | `idle` / `loading` / `ready` / `error` per panel  |
 | The customer: name, email, phone, id, tokens        | Every event the SDK reported, newest first        |
 | Ticket fields to fill in advance                    | The SDK calls your app would make, ready to paste |
@@ -18,37 +18,24 @@ Press **Enter** or click away from a field to apply it.
 
 ```sh
 npm install
-npm run dev            # http://localhost:5173
+npm run dev            # http://localhost:8765
 ```
 
-Copy `.env.example` to `.env` and fill it in. `HELP_CENTER_PROXY` is your Actimo360 server; the
-rest prefills the form. Restart `npm run dev` after changing it, and leave **Base URL** empty.
+Copy `.env.example` to `.env` and fill it in to prefill the form. Restart `npm run dev` after
+changing it.
 
-An Actimo360 server only lets websites on its allowed list show the Help Center. The proxy serves
-the Help Center from this app's own address, so it opens on any localhost port. If you type a
-**Base URL** instead, that server must have this app's exact address, port included, on the
-portal's allowed list, or the panel stays empty and the demo says **Still not open** after 15
-seconds. The SDK reports no error for this: a browser does not say why a frame stayed empty.
+Both Actimo360 servers are built into the SDK, so the form has no address field: **Server (env)**
+chooses `prod` (the live server, the default) or `dev` (the test server). The ids belong to one
+server and do not exist on the other.
 
-The proxy is enough to open and browse the Help Center. Verifying a signed-in customer still needs
-this app's address on the allowed list: the server answers `403 Origin or referer not allowed`
-otherwise.
+An Actimo360 server only lets websites on a portal's allowed list show the Help Center, and the
+list names the exact address, port included. That is why this app runs on port 8765: the live
+server allows `http://localhost:8765`. On an address that is not on the list the panel stays
+empty and the demo says **Still not open** after 15 seconds. The SDK reports no error for this: a
+browser does not say why a frame stayed empty.
 
-The proxy only exists in `npm run dev`. A build talks to the server directly, like a real website:
-it needs no `baseUrl` for the live server, but its address must be on the allowed list.
-
-### Without a server
-
-A stand-in server is included, so the demo can be shown before a real one is reachable:
-
-```sh
-npm run mock           # http://localhost:4190, in a second terminal
-```
-
-Put `http://localhost:4190` in **Base URL**. Any tenant, portal and tree work; the page it serves
-prints the context the SDK sent it. Two tree ids behave specially: `silent` never reports itself
-ready (so you can show **Still not open**), and `refresh` asks for a new token once (so you can show
-`onRefreshToken`).
+To use `dev`, open the app at an address the test portal allows, for example
+`npm run dev -- --host --port 30100` on the machine that owns that address.
 
 ## Installing the SDK
 
@@ -96,12 +83,11 @@ import { Actimo360 } from '@actimo360/web-sdk';
 export const actimo360 = new Actimo360();
 ```
 
-That uses the live Actimo360 server. For another one, such as a test server, pass its address:
-`new Actimo360({ baseUrl: 'https://crm.example.com' })`.
+That uses the live Actimo360 server. For the test server: `new Actimo360({ env: 'dev' })`.
 
 Safe at module scope and during server rendering: it stores its options and touches nothing else.
-This demo builds it inside `App.tsx` instead, because the server address is one of the fields in
-the form.
+This demo builds it inside `App.tsx` instead, because the server is one of the fields in the
+form.
 
 ### `src/useHelpCenter.ts` — the React binding
 
@@ -143,7 +129,7 @@ element the Help Center fills, and buttons for `unmount()` and `destroy()`.
 | Change **Ticket tags**                        | Sent to the open frame — no reload                                |
 | Press **Unmount**                             | Takes the frame off the screen, keeping every setting             |
 | Press **Destroy and rebuild**                 | `destroy()`, then a brand new Help Center from the SDK            |
-| Give two Help Centers the same ids and label  | A warning: the SDK treats them as one                             |
+| Give two Help Centers the same ids            | A warning: the SDK treats them as one                             |
 | Open the **Code** tab                         | The SDK calls that match the form, ready to paste                 |
 
 ## Notes

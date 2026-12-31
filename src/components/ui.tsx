@@ -70,6 +70,35 @@ export function TextField({
 	);
 }
 
+/** A dropdown for a setting with a fixed list of values. */
+export function Choice<T extends string>({
+	label,
+	value,
+	options,
+	onChange,
+	hint
+}: {
+	label: string;
+	value: T;
+	options: readonly { value: T; label: string }[];
+	onChange: (value: T) => void;
+	hint?: string;
+}) {
+	return (
+		<div className="field">
+			<label>{label}</label>
+			<select value={value} onChange={(event) => onChange(event.target.value as T)}>
+				{options.map((option) => (
+					<option key={option.value} value={option.value}>
+						{option.label}
+					</option>
+				))}
+			</select>
+			{hint ? <span className="hint">{hint}</span> : null}
+		</div>
+	);
+}
+
 export function JsonField({
 	label,
 	value,

@@ -2,7 +2,7 @@
 export interface PanelConfig {
 	/** Local id, never sent to the SDK. */
 	id: string;
-	/** Becomes the SDK's `name`, which separates two Help Centers that share the three ids. */
+	/** The title of the panel in this demo. Never sent to the SDK. */
 	label: string;
 	treeId: string;
 	/** Empty means "use the tenant from the Server card". */
@@ -18,8 +18,8 @@ export interface PanelConfig {
 
 /** What `new Actimo360()` needs, plus the ids every Help Center inherits. */
 export interface ServerConfig {
-	/** Empty means the live server, or the local proxy while it is on (see server.ts). */
-	baseUrl: string;
+	/** `prod` is the live server, `dev` the test server. Both addresses are built into the SDK. */
+	env: 'prod' | 'dev';
 	debug: boolean;
 	tenantSlug: string;
 	portalId: string;

@@ -1,4 +1,3 @@
-import { customerBaseUrl } from '../server';
 import { idsOf, parseJsonObject, toTags } from '../state';
 import type { Customer, DemoState } from '../types';
 
@@ -26,11 +25,10 @@ export function buildCode(state: DemoState): string {
 	const lines: string[] = ["import { Actimo360 } from '@actimo360/web-sdk';", ''];
 
 	const options: [string, string][] = [];
-	const baseUrl = customerBaseUrl(server);
-	if (baseUrl) options.push(['baseUrl', quote(baseUrl)]);
+	if (server.env !== 'prod') options.push(['env', quote(server.env)]);
 	if (server.debug) options.push(['debug', 'true']);
 	lines.push('// Once per app, at module scope. Nothing touches the page until render().');
-	if (!baseUrl) lines.push('// No baseUrl: the SDK uses the live Actimo360 server.');
+	if (server.env === 'prod') lines.push('// No env: the SDK uses the live Actimo360 server.');
 	lines.push(
 		options.length
 			? `export const actimo360 = new Actimo360(${objectLiteral(options)});`
@@ -45,7 +43,6 @@ export function buildCode(state: DemoState): string {
 			['portalId', quote(ids.portalId)],
 			['treeId', quote(ids.treeId)]
 		];
-		if (ids.name) idEntries.push(['name', quote(ids.name)]);
 
 		const calls = [`.helpCenter(${objectLiteral(idEntries)})`];
 		const user = userLiteral(customer);
@@ -67,7 +64,7 @@ export function buildCode(state: DemoState): string {
 		if (initializers.ok && initializers.value) {
 			calls.push(`.formInitializers(${JSON.stringify(initializers.value)})`);
 		}
-		calls.push(`.mount('#${slug(ids.name ?? ids.treeId)}')`);
+		calls.push(`.mount('#${slug(ids.treeId)}')`);
 		calls.push('.render();');
 
 		lines.push('');
